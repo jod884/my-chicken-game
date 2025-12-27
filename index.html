@@ -1,0 +1,70 @@
+let balance = 100.00;
+let stake = 10.00;
+let multiplier = 1.00;
+let isFlying = false;
+let hasCashedOut = false;
+
+const balanceEl = document.getElementById('balance');
+const cashBtn = document.getElementById('cashOutBtn');
+const startBtn = document.getElementById('startBtn');
+const display = document.getElementById('multiplier-display');
+
+function updateBalance(amount) {
+    balance += amount;
+    balanceEl.innerText = balance.toFixed(2);
+}
+
+// Start Game
+startBtn.addEventListener('click', () => {
+    if (balance < stake) return alert("Not enough funds!");
+    
+    // Reset state
+    isFlying = true;
+    hasCashedOut = false;
+    multiplier = 1.00;
+    updateBalance(-stake); // Deduct stake at start
+    
+    startBtn.disabled = true;
+    cashBtn.disabled = false;
+    document.getElementById('message').innerText = "";
+    
+    runFlight();
+});
+
+// Cash Out Logic
+cashBtn.addEventListener('click', () => {
+    if (isFlying && !hasCashedOut) {
+        hasCashedOut = true;
+        let winnings = stake * multiplier;
+        updateBalance(winnings);
+        
+        document.getElementById('message').innerText = `You Cashed Out at ${multiplier.toFixed(2)}x! Won: $${winnings.toFixed(2)}`;
+        cashBtn.disabled = true;
+    }
+});
+
+function runFlight() {
+    if (!isFlying) return;
+
+    // Logic for growth
+    multiplier += 0.01; 
+    display.innerText = multiplier.toFixed(2) + 'x';
+
+    // Simulate a random crash (e.g., 0.5% chance per frame)
+    if (Math.random() < 0.005) {
+        crash();
+    } else {
+        requestAnimationFrame(runFlight);
+    }
+}
+
+function crash() {
+    isFlying = false;
+    startBtn.disabled = false;
+    cashBtn.disabled = true;
+    
+    if (!hasCashedOut) {
+        display.style.color = "red";
+        document.getElementById('message').innerText = "FLEW AWAY! You lost your stake.";
+    }
+}
